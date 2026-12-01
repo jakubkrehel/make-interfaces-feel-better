@@ -1,4 +1,4 @@
-<a href="https://interfaces.dev/">
+<a href="https://interfaces.dev/?utm_source=github&utm_campaign=make-interfaces-feel-better">
   <img width="320" height="168" alt="interfaces.dev" src="https://ho1jr3x2dcwdu3t5.public.blob.vercel-storage.com/og-readme.png" />
 </a>
 
