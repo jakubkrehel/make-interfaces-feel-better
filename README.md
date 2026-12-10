@@ -13,3 +13,9 @@ The [skill](skills/make-interfaces-feel-better/SKILL.md) covers animations, typo
 ```bash
 npx skills add jakubkrehel/make-interfaces-feel-better
 ```
+
+Or install it with the GitHub CLI:
+
+```bash
+gh skill install jakubkrehel/make-interfaces-feel-better
+```
