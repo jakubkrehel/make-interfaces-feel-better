@@ -57,6 +57,8 @@ Keep the same silhouette and slot size. An instant swap works for repeated actio
 | Next-step arrows | Media playback controls |
 
 ```css
+.icon-directional { display: inline-block; }
+
 .icon-directional:dir(rtl) {
   scale: -1 1;
 }
