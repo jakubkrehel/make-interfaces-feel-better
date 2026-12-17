@@ -17,9 +17,21 @@ Match existing motion tokens. Use CSS transitions or retargetable springs for ch
 
 ## Open from the trigger
 
-Use the positioning primitive's computed origin when available. It accounts for alignment and collision handling. Otherwise derive the origin from the final placement. A menu below a trigger grows from its top edge. A menu that flips above grows from the bottom. Keep positioning transforms on the wrapper and animate its child.
+Apply the positioning primitive's computed origin to the element that scales. Keep positioning transforms on the wrapper so the animation can't overwrite them.
 
-For a mounted panel centered on its trigger, set `data-side` after placement and `data-open` from the actual open state.
+```css
+/* Base UI */
+.popup { transform-origin: var(--transform-origin); }
+
+/* Radix */
+.popover-content { transform-origin: var(--radix-popover-content-transform-origin); }
+.dropdown-content { transform-origin: var(--radix-dropdown-menu-content-transform-origin); }
+.tooltip-content { transform-origin: var(--radix-tooltip-content-transform-origin); }
+```
+
+Open the popup near a viewport corner. If it flips above the trigger or shifts sideways, the point closest to the trigger should stay anchored as the popup scales.
+
+Without a computed origin, use the final placement. A left-aligned menu below its trigger scales from `top left`. For a mounted panel centered on its trigger, set `data-side` after placement and `data-open` from the actual open state.
 
 ```css
 .menu {

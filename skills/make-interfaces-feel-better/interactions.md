@@ -34,6 +34,17 @@ For an occasional button press, scale to `0.96` over `150ms`. Put the transition
 
 Keep a static pressed cue such as a background change. For a native button controlled by `disabled`, the Tailwind equivalent is `motion-safe:transition-transform duration-150 ease-out motion-safe:enabled:active:scale-[0.96]`. A link never matches `:enabled`. For an ARIA-disabled control also guard activation in code.
 
+## Avoid a second tap highlight
+
+If the browser flashes a highlight over a custom pressed background, suppress it on that control only. Keep the native highlight when scale is the only feedback, since reduced motion can remove it.
+
+```css
+.save-button { -webkit-tap-highlight-color: transparent; }
+.save-button:enabled:active { background-color: var(--button-pressed); }
+```
+
+Use the project's pressed color. Tap and hold with reduced motion enabled to confirm the state is still visible. Leave keyboard focus styles intact.
+
 ## Hit areas
 
 Aim for 44×44px on touch and 40×40px in dense desktop UI where space allows. Keep the glyph small. Prefer padding or a wrapping label. For an isolated 20px icon button with 12px clear on each side, extend its target without moving its neighbors.
@@ -48,6 +59,16 @@ Aim for 44×44px on touch and 40×40px in dense desktop UI where space allows. K
 ```
 
 Check clipping and click the gap between adjacent controls. If targets overlap, adjust spacing or shrink the extension. Keep focus rings visible. On double-click, limit any `user-select: none` to the repeated control, leaving nearby values selectable.
+
+## Click through decorative layers
+
+If the edge of a button stops responding under a fade, glow or gradient, let pointer events pass through the decoration. In Tailwind use `pointer-events-none`.
+
+```css
+.toolbar-fade { pointer-events: none; }
+```
+
+Give a purely decorative DOM layer `aria-hidden="true"`. Keep controls outside that layer. Leave dismissible backdrops and hit-area extensions interactive. Tap the covered edge and confirm the intended control fires once.
 
 ## Tooltips in a group
 
