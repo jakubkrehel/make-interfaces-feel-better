@@ -1,157 +1,56 @@
 # Typography
 
-Typography rendering details that make interfaces feel better.
+Keep the project's typeface and scale. Compare the same content in the loaded font and its fallback before adjusting spacing. A line break that changes after load can look like a layout bug.
 
-## Text Wrapping
+## Wrap the text that needs it
 
-### text-wrap: balance
+| Symptom | Try | Check |
+| --- | --- | --- |
+| A short heading leaves one word on its own | `text-wrap: balance` or `text-balance` | Read the new line breaks at phone width |
+| A short description has an awkward last line | `text-wrap: pretty` or `text-pretty` | Check the result in the target browsers |
+| A long URL widens the card | `overflow-wrap: anywhere` | Keep the value selectable |
+| A dense row pushes its action offscreen | Let the text column shrink | Keep the action in view |
 
-Distributes text evenly across lines, preventing orphaned words on headings and short text blocks. **Only works on blocks of 6 lines or fewer** (Chromium) or 10 lines or fewer (Firefox) — the balancing algorithm is computationally expensive, so browsers limit it to short text.
+Leave long articles to normal wrapping unless a specific break needs attention. Avoid manual line breaks that only work at one width.
 
-```css
-/* Good — even line lengths on short text */
-h1, h2, h3 {
-  text-wrap: balance;
-}
-```
+## Truncate the right element
 
-```css
-/* Bad — default wrapping leaves orphans */
-h1 {
-  /* no text-wrap rule → "Read our
-     blog" instead of balanced lines */
-}
-```
+A flex item can refuse to shrink even when the label inside it has an ellipsis. Put `min-width: 0` on the flexible item and truncate the text itself.
 
 ```css
-/* Bad — balance on long paragraphs (silently ignored, wastes intent) */
-.article-body p {
-  text-wrap: balance;
+.row { display: flex; align-items: center; }
+.details { flex: 1; min-width: 0; }
+.filename {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
+.row > button { flex-shrink: 0; }
 ```
 
-**Tailwind:** `text-balance`
+In Tailwind use `min-w-0 flex-1` on the column, `block truncate` on the label and `shrink-0` on the action. Try two filenames that differ only at the end. If users need the suffix to choose, preserve it or allow wrapping. Make the full value available without relying on hover.
 
-### text-wrap: pretty
+## Changing numbers
 
-Prevents orphaned words (a single word dangling on the last line) by adjusting line breaks throughout the paragraph. Unlike `balance`, it doesn't try to equalize line lengths — it just ensures the last line isn't embarrassingly short. Works on text of any length with no line-count limit.
+Use `font-variant-numeric: tabular-nums` or `tabular-nums` for timers, changing prices and aligned numeric columns. Verify the font supports the feature by comparing `11:11` with `00:00`.
 
-This should be your **default for short-to-medium text** — paragraphs, descriptions, captions, list items, card text. For very long text (10+ lines), skip both `pretty` and `balance` — the browser's default wrapping is fine and you avoid unnecessary layout cost.
+Equal digit widths won't keep `9:59` and `10:00` the same width. For a timer that stops at 99 minutes, reserve the widest format with a hidden sample in the same grid cell. Keep a single readable value.
 
-```css
-/* Good — descriptions, captions, short paragraphs */
-p, li, figcaption, blockquote {
-  text-wrap: pretty;
-}
-```
-
-```tsx
-// Tailwind
-<p className="text-pretty">
-  A short paragraph that won't leave an orphan on the last line.
-</p>
-```
-
-**Tailwind:** `text-pretty`
-
-### When to Use Which
-
-| Scenario | Use |
-| --- | --- |
-| Headings, titles where even distribution matters | `text-wrap: balance` |
-| Short-to-medium text — paragraphs, descriptions, captions, UI text | `text-wrap: pretty` |
-| Long text (10+ lines), code blocks, pre-formatted text | Neither — leave default |
-
-## Font Smoothing (macOS)
-
-On macOS, text renders heavier than intended by default. Apply antialiased smoothing to the root layout so all text renders crisper and thinner.
-
-```css
-/* CSS */
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-```
-
-```tsx
-// Tailwind — apply to root layout
-<html className="antialiased">
-```
-
-### Good vs. Bad
-
-```css
-/* Good — applied once at the root */
-html {
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Bad — applied per-element, inconsistent */
-.heading {
-  -webkit-font-smoothing: antialiased;
-}
-.body {
-  /* no smoothing → heavier than heading */
-}
-```
-
-**Note:** This only affects macOS rendering. Other platforms ignore these properties, so it's safe to apply universally.
-
-## Font Family Scope
-
-This skill does not require a specific font family. Do not introduce a paid or proprietary typeface just to satisfy the polish checklist.
-
-Use the product's existing type system unless the task explicitly asks for a type change. If the design calls for a system-native macOS feel, use the system font stack. If the design calls for a commercial face such as Helvetica Now, treat it as an optional brand decision and keep a practical fallback stack.
-
-```css
-/* System-native macOS/iOS feel */
-html {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
+```html
+<span class="timer"><span aria-hidden="true">00:00</span><span>9:59</span></span>
 ```
 
 ```css
-/* Commercial brand face with safe fallbacks */
-html {
-  font-family: "Helvetica Now", "Helvetica Neue", Arial, sans-serif;
-}
+.timer { display: inline-grid; font-variant-numeric: tabular-nums; }
+.timer > span { grid-area: 1 / 1; justify-self: end; }
+.timer > [aria-hidden] { visibility: hidden; }
 ```
 
-**Rule:** font smoothing, text wrapping, and tabular numbers are rendering details. They do not override the project's chosen font family.
+Test the actual separators, currency symbols and longest expected localized value. Keep proportional figures in prose where alignment buys nothing.
 
-## Tabular Numbers
+## Weight and spacing
 
-When numbers update dynamically (counters, prices, timers, table columns), use tabular-nums to make all digits equal width. This prevents layout shift as values change.
+Inspect small labels in both themes. When bold text clips, check fixed heights and line height before reducing font size. Compare letter spacing to the nearest label at the same size. Avoid applying display tracking to body copy.
 
-```css
-/* CSS */
-.counter {
-  font-variant-numeric: tabular-nums;
-}
-```
-
-```tsx
-// Tailwind
-<span className="tabular-nums">{count}</span>
-```
-
-### When to Use
-
-| Use tabular-nums | Don't use tabular-nums |
-| --- | --- |
-| Counters and timers | Static display numbers |
-| Prices that update | Decorative large numbers |
-| Table columns with numbers | Phone numbers, zip codes |
-| Animated number transitions | Version numbers (v2.1.0) |
-| Scoreboards, dashboards | |
-
-### Caveat
-
-Some fonts (like Inter) change the visual appearance of numerals with this property — specifically, the digit `1` becomes wider and centered. This is expected behavior and usually desirable for alignment, but verify it looks right in your specific font.
-
-```css
-/* With Inter font:
-   Default:  1234  → proportional, "1" is narrow
-   Tabular:  1234  → all digits equal width, "1" centered */
-```
+On macOS, compare the default rendering with `-webkit-font-smoothing: antialiased` (Tailwind `antialiased`) at the intended size. It can make thin strokes harder to read. Keep the project's rendering convention unless the comparison shows a clear improvement. A single heavy heading rarely warrants changing the root.
