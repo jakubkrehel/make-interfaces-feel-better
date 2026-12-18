@@ -4,13 +4,13 @@ Border radius, optical alignment, shadows, and image outlines.
 
 ## Concentric Border Radius
 
-When nesting rounded elements, the outer radius must equal the inner radius plus the padding between them:
+When two rounded surfaces share an even inset, measure between their outside edges. A 1px outer border, 8px padding and 12px inner radius give a 21px outer radius.
 
 ```
-outerRadius = innerRadius + padding
+outerRadius = innerRadius + padding + outerBorderWidth
 ```
 
-This rule is most useful when nested surfaces are close together. If padding is larger than `24px`, treat the layers as separate surfaces and choose each radius independently instead of forcing strict concentric math.
+This rule is most useful when nested surfaces are close together. If padding is deliberately asymmetric or larger than about `24px`, treat the layers as separate surfaces and choose each radius independently instead of forcing strict concentric math.
 
 ### Example
 
@@ -52,73 +52,26 @@ This rule is most useful when nested surfaces are close together. If padding is 
 </div>
 ```
 
-Mismatched border radii on nested elements is one of the most common things that makes interfaces feel off. Always calculate concentrically.
+Check the resolved token values. A button floating inside a large card rarely shares its corners.
 
 ## Optical Alignment
 
-When geometric centering looks off, align optically instead.
+Center the box first. If the glyph still looks uneven, compare the empty space on either side at its rendered size.
 
-### Buttons with Text + Icon
-
-Use slightly less padding on the icon side to make the button feel balanced. A reliable rule of thumb is:
-`icon-side padding = text-side padding - 2px`.
-
-```css
-/* Good — less padding on icon side */
-.button-with-icon {
-  padding-left: 16px;
-  padding-right: 14px; /* icon side = text side - 2px */
-}
-
-/* Bad — equal padding looks like icon is pushed too far right */
-.button-with-icon {
-  padding: 0 16px;
-}
-```
-
-```tsx
-// Tailwind
-<button className="pl-4 pr-3.5 flex items-center gap-2">
-  <span>Continue</span>
-  <ArrowRightIcon />
-</button>
-```
-
-### Play Button Triangles
-
-Play icons are triangular and their geometric center is not their visual center. Shift slightly right:
+- For a trailing icon with extra whitespace, try 2px less padding on that side. Use logical padding so it follows the label direction.
+- Shift a play triangle 1–2px toward its point. Leave the circular button and hit area centered.
+- If the same glyph looks wrong everywhere, inspect its SVG viewBox before adding offsets to every instance.
 
 ```css
-/* Good — optically centered */
-.play-button svg {
-  margin-left: 2px; /* shift right to account for triangle shape */
-}
-
-/* Bad — geometrically centered but looks off */
-.play-button svg {
-  /* no adjustment */
+.button-with-icon {
+  padding-inline-start: 16px;
+  padding-inline-end: 14px;
 }
 ```
 
-### Asymmetric Icons (Stars, Arrows, Carets)
+## Shadows for Elevation
 
-Some icons have uneven visual weight. The best fix is adjusting the SVG directly so no extra margin/padding is needed in the component code.
-
-```tsx
-// Best — fix in the SVG itself
-// Adjust the viewBox or path to visually center the icon
-
-// Fallback — adjust with margin
-<span className="ml-px">
-  <StarIcon />
-</span>
-```
-
-## Shadows Instead of Borders
-
-For **buttons, cards, and containers** that use a border for depth or elevation, prefer replacing it with a subtle `box-shadow`. Shadows adapt to any background since they use transparency; solid borders don't. This also helps when using images or multiple colors as backgrounds — solid border colors don't work well on backgrounds other than the ones they were designed for.
-
-**Do not apply this to dividers** (`border-b`, `border-t`, side borders) or any border whose purpose is layout separation rather than element depth. Those should stay as borders.
+Keep structural borders on dividers and inputs, and preserve focus and selection indicators. For an elevated card, compare the project's shadow token with the following recipe. Check the box dimensions if removing a border.
 
 ### Shadow as Border (Light Mode)
 
@@ -139,13 +92,13 @@ The shadow is comprised of three layers. The first acts as a 1px border ring, th
 
 ### Shadow as Border (Dark Mode)
 
-In dark mode, simplify to a single white ring — layered depth shadows aren't visible on dark backgrounds:
+If the shadow disappears against a dark surface, try a single white ring using the existing theme selector.
 
 ```css
-/* Dark mode — adapt to whatever setup the project uses
-   (prefers-color-scheme, class, data attribute, etc.) */
---shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
---shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+.dark {
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+}
 ```
 
 ### Usage with Hover Transition
@@ -160,97 +113,25 @@ Apply the variable and add `transition-[box-shadow]` for a smooth hover:
   transition-timing-function: ease-out;
 }
 
-.card:hover {
-  box-shadow: var(--shadow-border-hover);
+@media (hover: hover) {
+  .card:hover { box-shadow: var(--shadow-border-hover); }
 }
 ```
 
-### When to Use Shadows vs. Borders
-
-| Use shadows | Use borders |
-| --- | --- |
-| Cards, containers with depth | Dividers between list items |
-| Buttons with bordered styles | Table cell boundaries |
-| Elevated elements (dropdowns, modals) | Form input outlines (for accessibility) |
-| Elements on varied backgrounds | Hairline separators in dense UI |
-| Hover/focus states for lift effect | |
+Forced colors can remove shadows. If a control relies on a ring for its boundary, preserve a real border or provide a forced-colors outline. Keep the focus indicator distinct. Where two bordered rows meet, let one edge draw the divider.
 
 ## Image Outlines
 
-Add a subtle `1px` outline with low opacity to images. This creates consistent depth, especially in design systems where other elements use borders or shadows.
+Skip transparent logos, cutout illustrations and intentionally borderless media. When a photo blends into its background, add a subtle `1px` outline with low opacity to images. This creates consistent depth, especially in design systems where other elements use borders or shadows.
 
-### Color rules (non-negotiable)
-
-- **Light mode**: pure black, `oklch(0 0 0 / 0.1)`.
-- **Dark mode**: pure white, `oklch(1 0 0 / 0.1)`.
-- Never use a near-black or near-white from the project palette (e.g. slate-900, zinc-900, `#0a0a0a`, `#111827`, `#f5f5f7`). Tinted outlines pick up the surrounding surface color and read as dirt on the image edge.
-- Never match the outline to the project's accent or ink color. The outline is a neutral separator, not a themed element.
-
-### Light Mode
+Use pure black in light mode and pure white in dark mode. A tinted token can leave a colored fringe. Offset the outline inward so it sits on the photo without affecting layout.
 
 ```css
-img {
+.photo {
   outline: 1px solid oklch(0 0 0 / 0.1);
-  outline-offset: -1px; /* inset so it doesn't add to layout */
-}
-```
-
-### Dark Mode
-
-```css
-img {
-  outline: 1px solid oklch(1 0 0 / 0.1);
   outline-offset: -1px;
 }
+.dark .photo { outline-color: oklch(1 0 0 / 0.1); }
 ```
 
-### Tailwind with Dark Mode
-
-```tsx
-<img
-  className="outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
-  src={src}
-  alt={alt}
-/>
-```
-
-Use `outline-black/10` and `outline-white/10` specifically — not `outline-slate-*`, `outline-zinc-*`, `outline-neutral-*`, or any tinted scale.
-
-**Why outline instead of border?** `outline` doesn't affect layout (no added width/height), and `outline-offset: -1px` keeps it inset so images stay their intended size.
-
-## Minimum Hit Area
-
-Interactive elements should prefer a 44×44px hit area for touch or mobile contexts. In dense desktop interfaces, use at least 40×40px. If the visible element is smaller (e.g., a 20×20 checkbox), extend the hit area with a pseudo-element.
-
-### CSS Example
-
-```css
-/* Small checkbox with expanded 44px hit area */
-.checkbox {
-  position: relative;
-  width: 20px;
-  height: 20px;
-}
-
-.checkbox::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
-}
-```
-
-### Tailwind Example
-
-```tsx
-<button className="relative size-5 after:absolute after:top-1/2 after:left-1/2 after:size-11 after:-translate-1/2">
-  <CheckIcon />
-</button>
-```
-
-### Collision Rule
-
-If the extended hit area overlaps another interactive element, shrink the pseudo-element — but make it as large as possible without colliding. Two interactive elements should never have overlapping hit areas.
+In Tailwind use `outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10`.

@@ -12,11 +12,11 @@ An icon next to text should carry the same optical weight as the text.
 | Medium/Semibold (500–600) | `2px` |
 | Bold (700), or emphasized standalone | `2.5px` |
 
-Use one stroke weight per icon set on a surface. Size inline icons relative to the text's cap height, typically `1em`–`1.25em`.
+Treat these as starting points. Keep the set’s native stroke if it already looks balanced. Compare sibling icons at the same size before changing one. Size inline icons relative to the text's cap height, typically `1em`–`1.25em`.
 
 ## One SVG, Recolored per State
 
-Use one SVG drawn with `currentColor`; let CSS drive hover, selected, and disabled states. Strip hardcoded `fill` and `stroke` colors when importing icons.
+Use one SVG drawn with `currentColor`; let CSS drive hover, selected, and disabled states. Preserve intentional multicolor artwork and `fill="none"`.
 
 ```html
 <svg fill="none" stroke="currentColor" stroke-width="2">…</svg>
@@ -24,7 +24,9 @@ Use one SVG drawn with `currentColor`; let CSS drive hover, selected, and disabl
 
 ```css
 .icon-button { color: oklch(0.552 0.016 285.938); }
-.icon-button:hover { color: oklch(0.21 0.006 285.885); }
+@media (hover: hover) {
+  .icon-button:enabled:hover { color: oklch(0.21 0.006 285.885); }
+}
 .icon-button[aria-pressed="true"] { color: oklch(0.623 0.188 259.815); }
 .icon-button:disabled { opacity: 0.4; }
 ```
@@ -36,7 +38,7 @@ Use one SVG drawn with `currentColor`; let CSS drive hover, selected, and disabl
 | Outline | Default state: toolbars, list rows, inline with text |
 | Fill | Selected or active state: active tab, toggled bookmark, liked heart |
 
-The swap between variants is a contextual icon animation; use the exact cross-fade values in [animations.md](animations.md).
+Keep the same silhouette and slot size. An instant swap works for repeated actions. For occasional confirmation, see [contextual icon swaps](animations.md).
 
 ## Design at Render Size
 
@@ -52,10 +54,12 @@ The swap between variants is a contextual icon animation; use the exact cross-fa
 | Back/forward arrows, navigation chevrons | Logos and brand marks |
 | Text alignment, lists, indent | Checkmarks |
 | Directional send glyphs | Clocks, cups, pencils |
-| Speaker waves tied to reading direction | Media playback controls |
+| Next-step arrows | Media playback controls |
 
 ```css
-[dir="rtl"] .icon-directional {
+.icon-directional { display: inline-block; }
+
+.icon-directional:dir(rtl) {
   scale: -1 1;
 }
 ```

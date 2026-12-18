@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 434" width="640" height="434" font-family="system-ui, sans-serif" font-size="16" text-anchor="middle" fill="#222">
+  <title>Three details before and after a polish pass</title>
+  <defs>
+    <g id="save">
+      <rect width="138" height="36" rx="9"/>
+      <text x="69" y="24" fill="white">Save changes</text>
+      <text x="184" y="24">Cancel</text>
+    </g>
+    <g id="play">
+      <circle r="40"/>
+      <path d="M-16 -21 L17 0 L-16 21 Z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g id="frame">
+      <rect width="152" height="86" rx="26" fill="#dddcd8"/>
+    </g>
+  </defs>
+  <rect width="640" height="434" rx="16" fill="#f7f7f5"/>
+  <path d="M320 16V418 M22 171H618 M22 304H618" stroke="#dededb"/>
+  <g font-weight="600" font-size="18">
+    <text x="160" y="34">Before</text>
+    <text x="480" y="34">After</text>
+  </g>
+  <use href="#save" x="48" y="54"/>
+  <use href="#save" x="368" y="54"/>
+  <rect x="48" y="106" width="92" height="36" rx="9"/>
+  <text x="94" y="130" fill="white">Saving…</text>
+  <text x="186" y="130">Cancel</text>
+  <rect x="368" y="106" width="138" height="36" rx="9"/>
+  <text x="437" y="130" fill="white">Saving…</text>
+  <text x="552" y="130">Cancel</text>
+  <use href="#frame" x="84" y="195"/>
+  <rect x="94" y="205" width="132" height="66" rx="26"/>
+  <use href="#frame" x="404" y="195"/>
+  <rect x="414" y="205" width="132" height="66" rx="16"/>
+  <use href="#play" x="160" y="369"/>
+  <circle cx="480" cy="369" r="40"/>
+  <path d="M468 348 L501 369 L468 390 Z" fill="white" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+</svg>
