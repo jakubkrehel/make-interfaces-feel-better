@@ -6,7 +6,7 @@
 
 An agent skill focused on the small details that make interfaces feel better.
 
-This [skill](skills/make-interfaces-feel-better/SKILL.md) helps you with things like hover and press states, hit areas, loading and saving feedback, animations, concentric border radius, optical alignment, shadows, typography, icons, performance and more.
+This [skill](skills/make-interfaces-feel-better/SKILL.md) helps you with things like hover and press states, hit areas, animations, concentric border radius, optical alignment, shadows, typography, icons, performance and more.
 
 ## Install
 
